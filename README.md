@@ -123,6 +123,7 @@ src/app/                 # Next.js pages
 | Interview | Interview stage |
 | Offer | Received offer |
 | Rejected | Application rejected |
+| Ghosted | Applied, never heard back |
 | Withdrawn | You withdrew |
 
 ## PDF Export
