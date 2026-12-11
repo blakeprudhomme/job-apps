@@ -52,7 +52,7 @@ export function StatusBadge({
       <button
         ref={btnRef}
         onClick={handleToggle}
-        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${STATUS_COLORS[current]}`}
+        className={`inline-flex items-center whitespace-nowrap gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${STATUS_COLORS[current]}`}
       >
         {STATUS_LABELS[current]}
         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
