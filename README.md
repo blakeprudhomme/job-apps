@@ -18,20 +18,21 @@ Instead of juggling spreadsheets, notes, and browser tabs, this aims to provide:
 
 ---
 
-## Status
+## What works today
 
-🚧 Early-stage — actively being built
+- **Application tracker** — a dashboard of every application with its role, dates, and status, updated inline across eight statuses, including Ghosted for applications that never got a reply
+- **AI-assisted tailoring** — share a job posting with your AI assistant and it saves the posting, tailors your resume and cover letter from your templates, and adds the application to the tracker ([docs/workflow.md](docs/workflow.md))
+- **Per-application workspace** — the job posting, tailored resume, tailored cover letter, and your notes in one place
+- **Print-ready PDF export** — letter-sized previews of each resume and cover letter, plus generic versions not tied to a company
+- **Local and private** — your data is Markdown and JSON in a gitignored `data/` directory; the app has no database, no account, and no server beyond `localhost`
+- **Tested and checked in CI** — unit tests cover the data layer, server actions, and Markdown parsing; every pull request runs lint, tests, type checking, and a production build
 
-Expect rough edges. Contributions welcome.
+## Roadmap
 
----
+- Sort, filter, and archive applications so past searches don't crowd the current one
+- Automation for sourcing, parsing, and applying to jobs, toward a self-hosted job search command center
 
-## Vision
-
-Long-term, this could become:
-
-- A self-hosted job search command center
-- With automation for sourcing, tracking, and applying
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Setup
 
@@ -138,6 +139,20 @@ src/app/                 # Next.js pages
 2. Click "Preview & Export PDF" on the resume or cover letter tab
 3. Click the "Export PDF" button (or press Cmd/Ctrl+P)
 4. Choose "Save as PDF" in the print dialog
+
+## Testing
+
+```bash
+npm test
+```
+
+Tests run on [Vitest](https://vitest.dev) and live next to the code they cover as `*.test.ts` files:
+
+- `src/lib/data.test.ts` — tracker reads and writes: adding, updating status and notes, deleting, and the rule that marking an application Applied stamps the date once
+- `src/app/actions/tracker.test.ts` — server actions call the data layer and revalidate the right pages
+- `src/lib/markdown.test.ts` — parsing names, contact lines, summaries, and salutations out of resume and cover letter Markdown
+
+`npm run test:watch` re-runs on change, and `npm run test:coverage` prints a coverage report. Pages and React components are not unit tested.
 
 ## License
 
