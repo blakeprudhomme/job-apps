@@ -15,7 +15,7 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-bold tracking-tight">Applications</h1>
           <p className="mt-1 text-sm text-muted">
             {applications.length === 0
-              ? "No applications yet. Share a job posting in Cursor to get started."
+              ? "No applications yet. Share a job posting with your AI assistant to get started."
               : `${applications.length} application${applications.length === 1 ? "" : "s"} tracked`}
           </p>
         </div>
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
           </svg>
           <p className="text-sm font-medium text-muted">No applications yet</p>
           <p className="mt-1 text-xs text-gray-400">
-            Paste a job posting link in a Cursor chat to create your first application
+            Paste a job posting link into your AI assistant to create your first application
           </p>
         </div>
       )}

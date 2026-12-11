@@ -57,7 +57,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
 
 2. **Replace templates** — Add your resume and cover letter to `data/templates/`.
 
-3. **Share a job posting** — In Cursor chat, paste a job URL or description and say: *"Process this job posting for my application hub: [URL or paste]"*. The AI will:
+3. **Share a job posting** — In your AI coding assistant (Claude Code, Cursor, or similar), paste a job URL or description and say: *"Process this job posting for my application hub: [URL or paste]"*. The AI will:
    - Create `data/applications/<company-slug>/`
    - Save the job as `job-posting.md`
    - Tailor your resume and cover letter for the role
@@ -73,7 +73,7 @@ See [docs/workflow.md](docs/workflow.md) for detailed tailoring instructions whe
 
 1. **Upload your base resume and cover letter** — Replace the templates in `data/templates/` with your own content (Markdown format).
 
-2. **Share a job posting** — Paste a job posting link or description into a Cursor chat. The AI will:
+2. **Share a job posting** — Paste a job posting link or description into your AI coding assistant. The AI will:
    - Create a company folder under `data/applications/`
    - Save the job description
    - Tailor your resume and cover letter for that specific role
