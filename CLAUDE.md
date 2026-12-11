@@ -18,7 +18,7 @@ Next.js 16 app (App Router) with Tailwind CSS 4. No database — all data lives 
 
 **Types**: `src/lib/types.ts` defines `Application`, `ApplicationStatus`, `TrackerData`, and status label/color maps.
 
-**Pages**: Dashboard (`/`), company detail (`/applications/[company]`), and print-ready preview pages (`/preview/[company]/resume`, `/preview/[company]/cover-letter`, `/preview/generic/resume`). Preview pages are styled for PDF export via browser print.
+**Pages**: Dashboard (`/`), company detail (`/applications/[company]`), and print-ready preview pages (`/preview/[company]/resume`, `/preview/[company]/cover-letter`, `/preview/generic/resume`, `/preview/generic/cover-letter`). Preview pages are styled for PDF export via browser print.
 
 **Markdown rendering**: `src/lib/markdown.ts` + `src/components/MarkdownContent.tsx` handle rendering with `react-markdown` and `remark-gfm`.
 
