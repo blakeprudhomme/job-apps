@@ -93,7 +93,7 @@ data-example/            # Example data (committed to repo)
 ├── templates/           # Placeholder resume and cover letter
 ├── applications/
 │   ├── example-company/ # Example tailored application
-│   └── generic/         # Generic resume for /preview/generic/resume
+│   └── generic/         # Generic resume and cover letter for /preview/generic/*
 └── tracker.json
 
 data/                    # Your data (gitignored — copy from data-example)
