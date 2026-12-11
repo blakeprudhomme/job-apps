@@ -2,6 +2,7 @@
   "name": "job-apps",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "setup": "cp -r data-example data",
     "dev": "next dev",

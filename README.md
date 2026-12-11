@@ -132,3 +132,7 @@ src/app/                 # Next.js pages
 2. Click "Preview & Export PDF" on the resume or cover letter tab
 3. Click the "Export PDF" button (or press Cmd/Ctrl+P)
 4. Choose "Save as PDF" in the print dialog
+
+## License
+
+[MIT](LICENSE)
