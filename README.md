@@ -1,5 +1,11 @@
 # Job Application Hub
 
+![Dashboard listing tracked job applications with their statuses](docs/images/dashboard.png)
+
+![Demo: changing a status, opening an application, and previewing its tailored resume and cover letter](docs/images/demo.gif)
+
+*Shown with fictional demo data.*
+
 ## What is this?
 
 job-apps is an open-source tool for locally managing and automating your job search.
