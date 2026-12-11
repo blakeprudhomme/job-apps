@@ -69,6 +69,12 @@ Senior Engineer · TypeScript · React
     const result = parseDocumentHeader(content);
     expect(result.email).toBe("user@mail.example.co");
   });
+
+  it("uses third segment as web for unlabeled contact line", () => {
+    const content = `# Test\n555-000-0000 | user@example.com | https://example.dev\n`;
+    const result = parseDocumentHeader(content);
+    expect(result.web).toBe("https://example.dev");
+  });
 });
 
 // ---------------------------------------------------------------------------

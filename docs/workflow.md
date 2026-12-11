@@ -64,12 +64,14 @@ data/
 │       ├── job-posting.md
 │       ├── resume.md
 │       └── cover-letter.md
-└── tracker.json
+├── tracker.json
+└── workflow-personal.md   # Optional private tailoring rules (gitignored)
 ```
 
 ## Important guidelines
 
 - ALWAYS read the user's template files before tailoring — never invent or embellish experience or skills
+- If `data/workflow-personal.md` exists, read it before tailoring and follow it — its rules add to this document and win where the two disagree
 - Keep the same Markdown structure so the web app renders documents correctly
 - When tailoring, be specific — don't just swap company names, genuinely customize the content
 - The web app runs at http://localhost:3000 and auto-refreshes when files change

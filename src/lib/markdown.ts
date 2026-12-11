@@ -85,8 +85,18 @@ export function parseDocumentHeader(content: string): DocumentHeaderData {
     const emailMatch = line.match(/\*\*Email:\*\*\s*([^|\s]+)/) || line.match(/([\w.-]+@[\w.-]+\.\w+)/);
     if (emailMatch) email = emailMatch[1].replace(/[\]\)]+$/, "").trim();
 
-    const webMatch = line.match(/\*\*Web:\*\*\s*\[([^\]]+)\]\([^)]+\)/) || line.match(/\*\*Web:\*\*\s*([^|\s]+)/) || line.match(/((?:https?:\/\/)?[\w.-]+\.[a-z]{2,})/);
-    if (webMatch) web = webMatch[1].trim();
+    // For unlabeled "X | Y | Z" lines, prefer the third segment to avoid
+    // accidentally capturing the email local-part as a domain-like match.
+    const pipeParts = line.split("|").map((part) => part.trim());
+    if (!line.includes("**Web:**") && pipeParts.length >= 3) {
+      web = pipeParts[2].replace(/^\[([^\]]+)\]\([^)]+\)$/, "$1").trim();
+    } else {
+      const webMatch =
+        line.match(/\*\*Web:\*\*\s*\[([^\]]+)\]\([^)]+\)/) ||
+        line.match(/\*\*Web:\*\*\s*([^|\s]+)/) ||
+        line.match(/((?:https?:\/\/)?[\w.-]+\.[a-z]{2,})/);
+      if (webMatch) web = webMatch[1].trim();
+    }
 
     // Tagline: "Senior X · Y · Z" (resume variant)
     if (/·/.test(line) && line.length < 100 && !line.includes("@")) {
