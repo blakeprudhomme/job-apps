@@ -33,7 +33,7 @@ export function DocumentHeader({ variant = "resume", header }: DocumentHeaderPro
             target="_blank"
             rel="noopener noreferrer"
           >
-            {web.replace(/^https?:\/\//, "")}
+            {web}
           </a>
         </p>
         {variant === "resume" && tagline && (
