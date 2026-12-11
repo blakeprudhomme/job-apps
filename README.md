@@ -57,7 +57,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
 
 2. **Replace templates** — Add your resume and cover letter to `data/templates/`.
 
-3. **Share a job posting** — In Cursor chat, paste a job URL or description and say: *"Process this job posting for my application hub: [URL or paste]"*. The AI will:
+3. **Share a job posting** — In your AI coding assistant (Claude Code, Cursor, or similar), paste a job URL or description and say: *"Process this job posting for my application hub: [URL or paste]"*. The AI will:
    - Create `data/applications/<company-slug>/`
    - Save the job as `job-posting.md`
    - Tailor your resume and cover letter for the role
@@ -65,7 +65,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
 
 4. **Review in the dashboard** — See all applications, view tailored documents, update statuses.
 
-5. **Export PDFs** — Use the preview pages and Cmd+P → Save as PDF for print-ready documents.
+5. **Export PDFs** — Use the preview pages and Cmd/Ctrl+P → Save as PDF for print-ready documents.
 
 See [docs/workflow.md](docs/workflow.md) for detailed tailoring instructions when working with the AI.
 
@@ -73,7 +73,7 @@ See [docs/workflow.md](docs/workflow.md) for detailed tailoring instructions whe
 
 1. **Upload your base resume and cover letter** — Replace the templates in `data/templates/` with your own content (Markdown format).
 
-2. **Share a job posting** — Paste a job posting link or description into a Cursor chat. The AI will:
+2. **Share a job posting** — Paste a job posting link or description into your AI coding assistant. The AI will:
    - Create a company folder under `data/applications/`
    - Save the job description
    - Tailor your resume and cover letter for that specific role
@@ -82,7 +82,7 @@ See [docs/workflow.md](docs/workflow.md) for detailed tailoring instructions whe
 3. **Review and export** — Open the dashboard at `localhost:3000` to:
    - See all your applications and their statuses
    - View tailored documents
-   - Export print-ready PDFs (Cmd+P → Save as PDF)
+   - Export print-ready PDFs (Cmd/Ctrl+P → Save as PDF)
 
 4. **Track progress** — Update application statuses directly from the dashboard as you move through the process.
 
@@ -129,5 +129,5 @@ src/app/                 # Next.js pages
 
 1. Navigate to a company's detail page
 2. Click "Preview & Export PDF" on the resume or cover letter tab
-3. Click the "Export PDF" button (or press Cmd+P)
-4. Select "Save as PDF" in the Mac print dialog
+3. Click the "Export PDF" button (or press Cmd/Ctrl+P)
+4. Choose "Save as PDF" in the print dialog

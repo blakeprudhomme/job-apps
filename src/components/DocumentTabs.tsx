@@ -82,7 +82,7 @@ export function DocumentTabs({
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border py-12">
             <p className="text-sm text-muted">No {activeTab.label.toLowerCase()} yet</p>
             <p className="mt-1 text-xs text-gray-400">
-              Ask Cursor AI to tailor this document for the role
+              Ask your AI assistant to tailor this document for the role
             </p>
           </div>
         )}
