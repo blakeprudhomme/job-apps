@@ -50,6 +50,7 @@ Update the `status` field in `data/tracker.json`. Valid statuses:
 - `interview` — Interview stage
 - `offer` — Received offer
 - `rejected` — Application rejected
+- `ghosted` — Applied but never heard back
 - `withdrawn` — User withdrew
 
 ## File structure reference

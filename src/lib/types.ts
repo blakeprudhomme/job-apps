@@ -5,6 +5,7 @@ export type ApplicationStatus =
   | "interview"
   | "offer"
   | "rejected"
+  | "ghosted"
   | "withdrawn";
 
 export interface Application {
@@ -29,6 +30,7 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   interview: "Interview",
   offer: "Offer",
   rejected: "Rejected",
+  ghosted: "Ghosted",
   withdrawn: "Withdrawn",
 };
 
@@ -39,6 +41,7 @@ export const STATUS_COLORS: Record<ApplicationStatus, string> = {
   interview: "bg-purple-100 text-purple-800",
   offer: "bg-green-100 text-green-800",
   rejected: "bg-red-100 text-red-800",
+  ghosted: "bg-slate-200 text-slate-600",
   withdrawn: "bg-gray-100 text-gray-800",
 };
 
@@ -49,5 +52,6 @@ export const ALL_STATUSES: ApplicationStatus[] = [
   "interview",
   "offer",
   "rejected",
+  "ghosted",
   "withdrawn",
 ];
