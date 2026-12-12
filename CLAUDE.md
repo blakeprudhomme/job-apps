@@ -24,6 +24,8 @@ Next.js 16 app (App Router) with Tailwind CSS 4. No database — all data lives 
 
 **Markdown rendering**: `src/lib/markdown.ts` + `src/components/MarkdownContent.tsx` handle rendering with `react-markdown` and `remark-gfm`.
 
+Design decisions and their trade-offs (ids, validation, atomic writes, why there is no lock or database) are in [docs/architecture.md](docs/architecture.md). Read it before changing the data layer.
+
 ## Job Application Workflow
 
 See [docs/workflow.md](docs/workflow.md) for the full workflow instructions.
