@@ -9,6 +9,7 @@ export type ApplicationStatus =
   | "withdrawn";
 
 export interface Application {
+  id: string;
   company: string;
   displayName: string;
   role: string;
@@ -18,6 +19,8 @@ export interface Application {
   url: string;
   notes: string;
 }
+
+export type NewApplication = Omit<Application, "id"> & { id?: string };
 
 export interface TrackerData {
   applications: Application[];

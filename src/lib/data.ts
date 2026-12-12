@@ -1,7 +1,12 @@
 import fs from "fs/promises";
 import path from "path";
 import { ALL_STATUSES } from "./types";
-import type { Application, ApplicationStatus, TrackerData } from "./types";
+import type {
+  Application,
+  ApplicationStatus,
+  NewApplication,
+  TrackerData,
+} from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const TRACKER_PATH = path.join(DATA_DIR, "tracker.json");
@@ -10,11 +15,11 @@ const APPLICATIONS_DIR = path.join(DATA_DIR, "applications");
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
-function companyDir(company: string): string {
-  if (typeof company !== "string" || !SLUG_PATTERN.test(company)) {
-    throw new Error(`Invalid company slug: ${JSON.stringify(company)}`);
+function applicationDir(id: string): string {
+  if (typeof id !== "string" || !SLUG_PATTERN.test(id)) {
+    throw new Error(`Invalid application id: ${JSON.stringify(id)}`);
   }
-  return path.join(APPLICATIONS_DIR, company);
+  return path.join(APPLICATIONS_DIR, id);
 }
 
 function isNotFound(err: unknown): boolean {
@@ -38,8 +43,9 @@ function assertApplication(
   const fail = (field: string) =>
     new Error(`${label} has an invalid ${field}: ${JSON.stringify(app[field])}`);
 
-  if (typeof app.company !== "string" || !SLUG_PATTERN.test(app.company)) {
-    throw fail("company");
+  for (const field of ["id", "company"]) {
+    const slug = app[field];
+    if (typeof slug !== "string" || !SLUG_PATTERN.test(slug)) throw fail(field);
   }
   for (const field of ["displayName", "role", "dateAdded", "url", "notes"]) {
     if (typeof app[field] !== "string") throw fail(field);
@@ -81,9 +87,21 @@ export async function getTracker(): Promise<TrackerData> {
   if (!Array.isArray(applications)) {
     throw new Error('data/tracker.json must contain an "applications" array');
   }
-  applications.forEach((app, i) =>
-    assertApplication(app, `data/tracker.json application ${i + 1}`)
-  );
+  const ids = new Set<string>();
+  applications.forEach((entry, i) => {
+    const label = `data/tracker.json application ${i + 1}`;
+    // Trackers written before ids existed used the company slug as the key.
+    const app =
+      typeof entry === "object" && entry !== null && !("id" in entry)
+        ? { id: entry.company, ...entry }
+        : entry;
+    assertApplication(app, label);
+    if (ids.has(app.id)) {
+      throw new Error(`${label} has a duplicate id: "${app.id}"`);
+    }
+    ids.add(app.id);
+    applications[i] = app;
+  });
   return data as TrackerData;
 }
 
@@ -111,27 +129,39 @@ export async function getApplications(): Promise<Application[]> {
 }
 
 export async function getApplication(
-  company: string
+  id: string
 ): Promise<Application | undefined> {
   const tracker = await getTracker();
-  return tracker.applications.find((a) => a.company === company);
+  return tracker.applications.find((a) => a.id === id);
 }
 
-export async function addApplication(app: Application): Promise<void> {
-  assertApplication(app, "Application");
+export async function addApplication(
+  app: NewApplication
+): Promise<Application> {
+  const created = { ...app, id: app.id ?? app.company };
+  assertApplication(created, "Application");
   await updateTracker((tracker) => {
-    tracker.applications.push(app);
+    const taken = new Set(tracker.applications.map((a) => a.id));
+    if (app.id === undefined) {
+      for (let n = 2; taken.has(created.id); n++) {
+        created.id = `${app.company}-${n}`;
+      }
+    } else if (taken.has(created.id)) {
+      throw new Error(`Application already exists: ${created.id}`);
+    }
+    tracker.applications.push(created);
   });
+  return created;
 }
 
 export async function updateApplicationStatus(
-  company: string,
+  id: string,
   status: ApplicationStatus
 ): Promise<void> {
   assertStatus(status);
   await updateTracker((tracker) => {
-    const app = tracker.applications.find((a) => a.company === company);
-    if (!app) throw new Error(`Application not found: ${company}`);
+    const app = tracker.applications.find((a) => a.id === id);
+    if (!app) throw new Error(`Application not found: ${id}`);
     app.status = status;
     if (status === "applied" && !app.dateApplied) {
       app.dateApplied = new Date().toISOString().split("T")[0];
@@ -140,26 +170,24 @@ export async function updateApplicationStatus(
 }
 
 export async function updateApplicationNotes(
-  company: string,
+  id: string,
   notes: string
 ): Promise<void> {
   if (typeof notes !== "string") throw new Error("Notes must be text");
   await updateTracker((tracker) => {
-    const app = tracker.applications.find((a) => a.company === company);
-    if (!app) throw new Error(`Application not found: ${company}`);
+    const app = tracker.applications.find((a) => a.id === id);
+    if (!app) throw new Error(`Application not found: ${id}`);
     app.notes = notes;
   });
 }
 
-export async function deleteApplication(company: string): Promise<void> {
-  const dir = companyDir(company);
+export async function deleteApplication(id: string): Promise<void> {
+  const dir = applicationDir(id);
   await updateTracker((tracker) => {
-    if (!tracker.applications.some((a) => a.company === company)) {
-      throw new Error(`Application not found: ${company}`);
+    if (!tracker.applications.some((a) => a.id === id)) {
+      throw new Error(`Application not found: ${id}`);
     }
-    tracker.applications = tracker.applications.filter(
-      (a) => a.company !== company
-    );
+    tracker.applications = tracker.applications.filter((a) => a.id !== id);
   });
   await fs.rm(dir, { recursive: true, force: true });
 }
@@ -175,13 +203,13 @@ export async function getTemplateCoverLetter(): Promise<string> {
 }
 
 export async function getCompanyDocument(
-  company: string,
+  id: string,
   doc: "resume" | "cover-letter" | "job-posting"
 ): Promise<string | null> {
-  if (!SLUG_PATTERN.test(company)) return null;
+  if (!SLUG_PATTERN.test(id)) return null;
   try {
     return await fs.readFile(
-      path.join(APPLICATIONS_DIR, company, `${doc}.md`),
+      path.join(APPLICATIONS_DIR, id, `${doc}.md`),
       "utf-8"
     );
   } catch (err) {
@@ -191,24 +219,24 @@ export async function getCompanyDocument(
 }
 
 export async function saveCompanyDocument(
-  company: string,
+  id: string,
   doc: "resume" | "cover-letter" | "job-posting",
   content: string
 ): Promise<void> {
-  const dir = companyDir(company);
+  const dir = applicationDir(id);
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, `${doc}.md`), content);
 }
 
-export async function getCompanyDocuments(company: string): Promise<{
+export async function getCompanyDocuments(id: string): Promise<{
   jobPosting: string | null;
   resume: string | null;
   coverLetter: string | null;
 }> {
   const [jobPosting, resume, coverLetter] = await Promise.all([
-    getCompanyDocument(company, "job-posting"),
-    getCompanyDocument(company, "resume"),
-    getCompanyDocument(company, "cover-letter"),
+    getCompanyDocument(id, "job-posting"),
+    getCompanyDocument(id, "resume"),
+    getCompanyDocument(id, "cover-letter"),
   ]);
   return { jobPosting, resume, coverLetter };
 }

@@ -10,10 +10,10 @@ import {
 import { useState, useRef, useEffect } from "react";
 
 export function StatusBadge({
-  company,
+  id,
   status,
 }: {
-  company: string;
+  id: string;
   status: ApplicationStatus;
 }) {
   const [open, setOpen] = useState(false);
@@ -44,7 +44,7 @@ export function StatusBadge({
   async function handleSelect(newStatus: ApplicationStatus) {
     setCurrent(newStatus);
     setOpen(false);
-    await updateStatusAction(company, newStatus);
+    await updateStatusAction(id, newStatus);
   }
 
   return (

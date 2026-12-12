@@ -11,16 +11,16 @@ export const dynamic = "force-dynamic";
 export default async function CompanyDetailPage({
   params,
 }: {
-  params: Promise<{ company: string }>;
+  params: Promise<{ id: string }>;
 }) {
-  const { company } = await params;
-  const application = await getApplication(company);
+  const { id } = await params;
+  const application = await getApplication(id);
 
   if (!application) {
     notFound();
   }
 
-  const docs = await getCompanyDocuments(company);
+  const docs = await getCompanyDocuments(id);
 
   return (
     <div>
@@ -42,7 +42,7 @@ export default async function CompanyDetailPage({
           <p className="mt-1 text-muted">{application.role}</p>
         </div>
         <div className="flex items-center gap-3">
-          <StatusBadge company={company} status={application.status} />
+          <StatusBadge id={id} status={application.status} />
           {application.url && (
             <a
               href={application.url}
@@ -86,7 +86,7 @@ export default async function CompanyDetailPage({
 
       <div className="mb-8 rounded-xl border border-border bg-card p-5">
         <DocumentTabs
-          company={company}
+          id={id}
           jobPosting={docs.jobPosting}
           resume={docs.resume}
           coverLetter={docs.coverLetter}
@@ -95,7 +95,7 @@ export default async function CompanyDetailPage({
 
       <div className="rounded-xl border border-border bg-card p-5">
         <h2 className="mb-3 text-sm font-semibold">Notes</h2>
-        <NotesEditor company={company} initialNotes={application.notes} />
+        <NotesEditor id={id} initialNotes={application.notes} />
       </div>
     </div>
   );

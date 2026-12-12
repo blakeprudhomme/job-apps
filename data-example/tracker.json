@@ -1,6 +1,7 @@
 {
   "applications": [
     {
+      "id": "example-company",
       "company": "example-company",
       "displayName": "Example Corp",
       "role": "Senior Software Engineer",

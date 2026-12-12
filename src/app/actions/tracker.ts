@@ -9,20 +9,20 @@ import type { ApplicationStatus } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 
 export async function updateStatusAction(
-  company: string,
+  id: string,
   status: ApplicationStatus
 ) {
-  await updateApplicationStatus(company, status);
+  await updateApplicationStatus(id, status);
   revalidatePath("/");
-  revalidatePath(`/applications/${company}`);
+  revalidatePath(`/applications/${id}`);
 }
 
-export async function updateNotesAction(company: string, notes: string) {
-  await updateApplicationNotes(company, notes);
-  revalidatePath(`/applications/${company}`);
+export async function updateNotesAction(id: string, notes: string) {
+  await updateApplicationNotes(id, notes);
+  revalidatePath(`/applications/${id}`);
 }
 
-export async function deleteApplicationAction(company: string) {
-  await deleteApplication(company);
+export async function deleteApplicationAction(id: string) {
+  await deleteApplication(id);
   revalidatePath("/");
 }

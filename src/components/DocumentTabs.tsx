@@ -7,12 +7,12 @@ import Link from "next/link";
 type Tab = "posting" | "resume" | "coverLetter";
 
 export function DocumentTabs({
-  company,
+  id,
   jobPosting,
   resume,
   coverLetter,
 }: {
-  company: string;
+  id: string;
   jobPosting: string | null;
   resume: string | null;
   coverLetter: string | null;
@@ -25,13 +25,13 @@ export function DocumentTabs({
       id: "resume",
       label: "Resume",
       content: resume,
-      previewPath: `/preview/${company}/resume`,
+      previewPath: `/preview/${id}/resume`,
     },
     {
       id: "coverLetter",
       label: "Cover Letter",
       content: coverLetter,
-      previewPath: `/preview/${company}/cover-letter`,
+      previewPath: `/preview/${id}/cover-letter`,
     },
   ];
 
