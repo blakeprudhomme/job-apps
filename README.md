@@ -32,7 +32,7 @@ Instead of juggling spreadsheets, notes, and browser tabs, this aims to provide:
 - Sort, filter, and archive applications so past searches don't crowd the current one
 - Automation for sourcing, parsing, and applying to jobs, toward a self-hosted job search command center
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). For how the app is put together and why, including what was deliberately left out, see [docs/architecture.md](docs/architecture.md).
 
 ## Setup
 
