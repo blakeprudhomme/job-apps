@@ -55,6 +55,7 @@ beforeEach(() => {
   vi.mocked(fs.mkdir).mockResolvedValue(undefined);
   vi.mocked(fs.rm).mockResolvedValue(undefined);
   vi.mocked(fs.writeFile).mockResolvedValue(undefined);
+  vi.mocked(fs.rename).mockResolvedValue(undefined);
 });
 
 // ---------------------------------------------------------------------------
@@ -214,12 +215,185 @@ describe("deleteApplication", () => {
     expect(rmPath).toContain("acme");
   });
 
-  it("does not throw if the company directory does not exist", async () => {
+  it("tolerates a missing company directory", async () => {
+    mockTracker([makeApp({ company: "acme" })]);
+    await deleteApplication("acme");
+    expect(vi.mocked(fs.rm).mock.calls[0][1]).toEqual({
+      recursive: true,
+      force: true,
+    });
+  });
+
+  it("reports a folder that could not be removed", async () => {
     mockTracker([makeApp({ company: "acme" })]);
     vi.mocked(fs.rm).mockRejectedValueOnce(
+      Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" })
+    );
+    await expect(deleteApplication("acme")).rejects.toThrow("EACCES");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Reading the tracker
+// ---------------------------------------------------------------------------
+
+describe("reading the tracker", () => {
+  function mockRaw(raw: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vi.mocked(fs.readFile).mockResolvedValue(raw as any);
+  }
+
+  it("says how to create a missing tracker", async () => {
+    vi.mocked(fs.readFile).mockRejectedValue(
       Object.assign(new Error("ENOENT"), { code: "ENOENT" })
     );
-    await expect(deleteApplication("acme")).resolves.not.toThrow();
+    await expect(getApplications()).rejects.toThrow("npm run setup");
+  });
+
+  it("passes other read failures through", async () => {
+    vi.mocked(fs.readFile).mockRejectedValue(
+      Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" })
+    );
+    await expect(getApplications()).rejects.toThrow("EACCES");
+  });
+
+  it("names the file when the JSON is malformed", async () => {
+    mockRaw('{"applications": [');
+    await expect(getApplications()).rejects.toThrow(
+      "data/tracker.json is not valid JSON"
+    );
+  });
+
+  it.each(["null", "[]", "{}", '{"applications": {}}'])(
+    "rejects a tracker shaped like %s",
+    async (raw) => {
+      mockRaw(raw);
+      await expect(getApplications()).rejects.toThrow('"applications" array');
+    }
+  );
+
+  it.each([
+    ["status", { status: "hired" }],
+    ["company", { company: "../.." }],
+    ["dateApplied", { dateApplied: 20260101 }],
+    ["notes", { notes: null }],
+  ])("names the entry and field for an invalid %s", async (field, bad) => {
+    mockRaw(
+      JSON.stringify({
+        applications: [makeApp(), { ...makeApp({ company: "beta" }), ...bad }],
+      })
+    );
+    await expect(getApplications()).rejects.toThrow(
+      `application 2 has an invalid ${field}`
+    );
+  });
+
+  it("keeps fields it does not know about", async () => {
+    mockRaw(JSON.stringify({ applications: [{ ...makeApp(), extra: 1 }] }));
+    await updateApplicationNotes("acme", "hi");
+    const saved = JSON.parse(
+      vi.mocked(fs.writeFile).mock.calls[0][1] as string
+    );
+    expect(saved.applications[0].extra).toBe(1);
+  });
+
+  it("refuses to write through a tracker it cannot read", async () => {
+    mockRaw("not json");
+    await expect(updateApplicationNotes("acme", "hi")).rejects.toThrow(
+      "not valid JSON"
+    );
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Writing the tracker
+// ---------------------------------------------------------------------------
+
+describe("writing the tracker", () => {
+  it("writes a temporary file and renames it into place", async () => {
+    mockTracker([makeApp()]);
+    await updateApplicationNotes("acme", "hi");
+
+    const tmpPath = vi.mocked(fs.writeFile).mock.calls[0][0] as string;
+    expect(tmpPath).toMatch(/tracker\.json\.\d+\.tmp$/);
+    const [from, to] = vi.mocked(fs.rename).mock.calls[0] as [string, string];
+    expect(from).toBe(tmpPath);
+    expect(to.endsWith("/data/tracker.json")).toBe(true);
+  });
+
+  it("leaves the tracker alone when the write fails", async () => {
+    mockTracker([makeApp()]);
+    vi.mocked(fs.writeFile).mockRejectedValueOnce(new Error("ENOSPC"));
+    await expect(updateApplicationNotes("acme", "hi")).rejects.toThrow("ENOSPC");
+    expect(vi.mocked(fs.rename)).not.toHaveBeenCalled();
+  });
+
+  it("keeps both of two overlapping updates", async () => {
+    let disk = JSON.stringify(makeTracker([makeApp()]));
+    let pending = "";
+    vi.mocked(fs.readFile).mockImplementation(async () => {
+      const snapshot = disk;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return snapshot as any;
+    });
+    vi.mocked(fs.writeFile).mockImplementation(async (_path, content) => {
+      pending = content as string;
+    });
+    vi.mocked(fs.rename).mockImplementation(async () => {
+      disk = pending;
+    });
+
+    await Promise.all([
+      updateApplicationStatus("acme", "interview"),
+      updateApplicationNotes("acme", "Spoke with the recruiter."),
+    ]);
+
+    const saved = (JSON.parse(disk) as TrackerData).applications[0];
+    expect(saved.status).toBe("interview");
+    expect(saved.notes).toBe("Spoke with the recruiter.");
+  });
+
+  it("keeps working after a failed update", async () => {
+    mockTracker([makeApp()]);
+    await expect(updateApplicationNotes("ghost", "x")).rejects.toThrow(
+      "Application not found"
+    );
+    await expect(updateApplicationNotes("acme", "y")).resolves.toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Input validation
+// ---------------------------------------------------------------------------
+
+describe("input validation", () => {
+  it("rejects a status that is not in the list", async () => {
+    mockTracker([makeApp()]);
+    await expect(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      updateApplicationStatus("acme", "hired" as any)
+    ).rejects.toThrow('Invalid status: "hired"');
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
+  });
+
+  it("rejects notes that are not text", async () => {
+    mockTracker([makeApp()]);
+    await expect(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      updateApplicationNotes("acme", { a: 1 } as any)
+    ).rejects.toThrow("Notes must be text");
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed new application", async () => {
+    mockTracker([]);
+    await expect(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      addApplication(makeApp({ status: "hired" as any }))
+    ).rejects.toThrow("Application has an invalid status");
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
   });
 });
 
@@ -279,6 +453,13 @@ describe("getCompanyDocument", () => {
     );
     const result = await getCompanyDocument("acme", "resume");
     expect(result).toBeNull();
+  });
+
+  it("reports a document it could not read", async () => {
+    vi.mocked(fs.readFile).mockRejectedValueOnce(
+      Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" })
+    );
+    await expect(getCompanyDocument("acme", "resume")).rejects.toThrow("EACCES");
   });
 
   it("returns null for an unsafe slug without reading disk", async () => {
