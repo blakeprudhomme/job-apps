@@ -223,6 +223,42 @@ describe("deleteApplication", () => {
   });
 });
 
+describe("deleteApplication safety", () => {
+  const unsafe = ["../..", "../../..", "..", ".", "", "/etc", "acme/../..", "a\\b", "Acme", "acme "];
+
+  it.each(unsafe)("rejects the slug %j without touching disk", async (slug) => {
+    mockTracker([makeApp({ company: "acme" })]);
+    await expect(deleteApplication(slug)).rejects.toThrow("Invalid company slug");
+    expect(vi.mocked(fs.rm)).not.toHaveBeenCalled();
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-string slug", async () => {
+    mockTracker([makeApp({ company: "acme" })]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await expect(deleteApplication(["acme"] as any)).rejects.toThrow(
+      "Invalid company slug"
+    );
+    expect(vi.mocked(fs.rm)).not.toHaveBeenCalled();
+  });
+
+  it("deletes nothing when the application is not in the tracker", async () => {
+    mockTracker([makeApp({ company: "acme" })]);
+    await expect(deleteApplication("templates")).rejects.toThrow(
+      "Application not found: templates"
+    );
+    expect(vi.mocked(fs.rm)).not.toHaveBeenCalled();
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
+  });
+
+  it("removes only the folder inside data/applications", async () => {
+    mockTracker([makeApp({ company: "acme" })]);
+    await deleteApplication("acme");
+    const rmPath = vi.mocked(fs.rm).mock.calls[0][0] as string;
+    expect(rmPath.endsWith("/data/applications/acme")).toBe(true);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // getCompanyDocument
 // ---------------------------------------------------------------------------
@@ -244,6 +280,12 @@ describe("getCompanyDocument", () => {
     const result = await getCompanyDocument("acme", "resume");
     expect(result).toBeNull();
   });
+
+  it("returns null for an unsafe slug without reading disk", async () => {
+    const result = await getCompanyDocument("../templates", "resume");
+    expect(result).toBeNull();
+    expect(vi.mocked(fs.readFile)).not.toHaveBeenCalled();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -262,5 +304,13 @@ describe("saveCompanyDocument", () => {
     const [writePath, content] = vi.mocked(fs.writeFile).mock.calls[0] as [string, string];
     expect(writePath).toContain("cover-letter.md");
     expect(content).toBe("Dear Hiring Manager,");
+  });
+
+  it("rejects an unsafe slug without writing", async () => {
+    await expect(
+      saveCompanyDocument("../templates", "resume", "x")
+    ).rejects.toThrow("Invalid company slug");
+    expect(vi.mocked(fs.mkdir)).not.toHaveBeenCalled();
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
   });
 });
