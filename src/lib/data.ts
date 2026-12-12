@@ -1,12 +1,12 @@
 import fs from "fs/promises";
 import path from "path";
-import { ALL_STATUSES } from "./types";
+import { ALL_STATUSES } from "./types.ts";
 import type {
   Application,
   ApplicationStatus,
   NewApplication,
   TrackerData,
-} from "./types";
+} from "./types.ts";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const TRACKER_PATH = path.join(DATA_DIR, "tracker.json");

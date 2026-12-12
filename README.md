@@ -68,7 +68,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
    - Create `data/applications/<application-id>/`
    - Save the job as `job-posting.md`
    - Tailor your resume and cover letter for the role
-   - Add an entry to `data/tracker.json`
+   - Add the application to the tracker with `npm run tracker`
 
 4. **Review in the dashboard** — See all applications, view tailored documents, update statuses.
 
@@ -133,6 +133,18 @@ src/app/                 # Next.js pages
 | Ghosted | Applied, never heard back |
 | Withdrawn | You withdrew |
 
+## Command Line
+
+The tracker can be changed from a terminal, which is how the AI assistant does it. The commands go through the same validation as the web app, so a bad status or a duplicate id is refused rather than written.
+
+```bash
+npm run tracker -- list
+npm run tracker -- add --company acme --name "Acme Corp" --role "Senior Engineer" --url "https://acme.com/jobs/1"
+npm run tracker -- set-status acme applied
+```
+
+Run `npm run tracker` on its own for the full usage. It needs Node 22.18 or newer, which runs the TypeScript source directly.
+
 ## PDF Export
 
 1. Navigate to a company's detail page
@@ -150,6 +162,7 @@ Tests run on [Vitest](https://vitest.dev) and live next to the code they cover a
 
 - `src/lib/data.test.ts` — tracker reads and writes: adding, updating status and notes, deleting, and the rule that marking an application Applied stamps the date once
 - `src/app/actions/tracker.test.ts` — server actions call the data layer and revalidate the right pages
+- `scripts/tracker.test.ts` — runs the real command-line tool against a temporary data folder: adding, numbering a second role, status changes, and rejected input
 - `src/lib/markdown.test.ts` — parsing names, contact lines, summaries, and salutations out of resume and cover letter Markdown
 
 `npm run test:watch` re-runs on change, and `npm run test:coverage` prints a coverage report. Pages and React components are not unit tested.

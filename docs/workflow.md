@@ -6,7 +6,11 @@ You are helping manage a job application tracking system. The user's resume and 
 
 ## When the user shares a job posting link or description
 
-1. **Create the application directory**: `data/applications/<id>/`. The id is the company slug in kebab-case (e.g., `acme-corp`, `google`, `stripe`). If that id is already in `data/tracker.json` (a second role at the same company, or a reapplication), add a number: `stripe-2`, `stripe-3`. Never reuse or rename an existing id.
+1. **Add the application to the tracker** and note the id it prints:
+   ```bash
+   npm run tracker -- add --company <company-slug> --name "Company Name" --role "Job Title" --url "https://..."
+   ```
+   `<company-slug>` is the company in kebab-case (e.g., `acme-corp`, `google`, `stripe`). The id is normally the same slug; a second role at the same company, or a reapplication, gets a number (`stripe-2`). Use the printed id for the folder in the steps below.
 
 2. **Save the job posting**: Create `data/applications/<id>/job-posting.md` with:
    - The job title and company name at the top
@@ -27,32 +31,25 @@ You are helping manage a job application tracking system. The user's resume and 
    - Show knowledge of the company's mission/products
    - Keep a professional but personable tone
 
-5. **Update the tracker**: Add an entry to `data/tracker.json`:
-   ```json
-   {
-     "id": "<id>",
-     "company": "<company-slug>",
-     "displayName": "Company Name",
-     "role": "Job Title",
-     "status": "interested",
-     "dateAdded": "YYYY-MM-DD",
-     "dateApplied": null,
-     "url": "https://...",
-     "notes": ""
-   }
-   ```
-
 ## When the user asks to update application status
 
-Update the `status` field in `data/tracker.json`. Valid statuses:
+```bash
+npm run tracker -- set-status <id> <status>
+```
+
+Run `npm run tracker -- list` to find the id. Statuses:
 - `interested` — Saved/considering
-- `applied` — Application submitted (also set `dateApplied` to the current date)
+- `applied` — Application submitted (the applied date is recorded for you)
 - `phone_screen` — Phone/initial screen scheduled
 - `interview` — Interview stage
 - `offer` — Received offer
 - `rejected` — Application rejected
 - `ghosted` — Applied but never heard back
 - `withdrawn` — User withdrew
+
+## Changing the tracker
+
+Never edit `data/tracker.json` by hand. `npm run tracker` validates every change, assigns ids, and writes the file safely; run it with no arguments to see its commands. The Markdown documents under `data/applications/<id>/` are plain files: write those directly.
 
 ## File structure reference
 
@@ -66,7 +63,7 @@ data/
 │       ├── job-posting.md
 │       ├── resume.md
 │       └── cover-letter.md
-├── tracker.json
+├── tracker.json           # Change only through `npm run tracker`
 └── workflow-personal.md   # Optional private tailoring rules (gitignored)
 ```
 
