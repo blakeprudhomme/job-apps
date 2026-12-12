@@ -3,11 +3,11 @@
 import { deleteApplicationAction } from "@/app/actions/tracker";
 import { useState } from "react";
 
-export function DeleteButton({ company }: { company: string }) {
+export function DeleteButton({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
 
   async function handleDelete() {
-    await deleteApplicationAction(company);
+    await deleteApplicationAction(id);
   }
 
   if (confirming) {

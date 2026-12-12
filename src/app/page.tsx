@@ -77,12 +77,12 @@ export default async function DashboardPage() {
             <tbody>
               {applications.map((app) => (
                 <tr
-                  key={app.company}
+                  key={app.id}
                   className="border-b border-border last:border-0 hover:bg-gray-50/50"
                 >
                   <td className="px-4 py-3">
                     <Link
-                      href={`/applications/${app.company}`}
+                      href={`/applications/${app.id}`}
                       className="font-medium text-accent hover:underline"
                     >
                       {app.displayName}
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
                   </td>
                   <td className="px-4 py-3">{app.role}</td>
                   <td className="px-4 py-3">
-                    <StatusBadge company={app.company} status={app.status} />
+                    <StatusBadge id={app.id} status={app.status} />
                   </td>
                   <td className="px-4 py-3 text-muted text-nowrap">{app.dateAdded}</td>
                   <td className="px-4 py-3 text-muted text-nowrap">
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
                   <td className="px-4 py-3">
                     <div className="grid grid-cols-3 items-center gap-3">
                       <Link
-                        href={`/applications/${app.company}`}
+                        href={`/applications/${app.id}`}
                         className="text-muted hover:text-foreground"
                         title="View details"
                       >
@@ -127,7 +127,7 @@ export default async function DashboardPage() {
                           </svg>
                         </span>
                       )}
-                      <DeleteButton company={app.company} />
+                      <DeleteButton id={app.id} />
                     </div>
                   </td>
                 </tr>

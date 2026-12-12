@@ -22,6 +22,7 @@ import {
 
 function makeApp(overrides: Partial<Application> = {}): Application {
   return {
+    id: overrides.company ?? "acme",
     company: "acme",
     displayName: "Acme Corp",
     role: "Engineer",
@@ -111,6 +112,102 @@ describe("addApplication", () => {
     ) as TrackerData;
     expect(saved.applications).toHaveLength(2);
     expect(saved.applications[1].company).toBe("beta");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Application ids
+// ---------------------------------------------------------------------------
+
+describe("application ids", () => {
+  function newApp(overrides: Partial<Application> = {}) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id, ...rest } = makeApp(overrides);
+    return rest;
+  }
+
+  function lastSaved() {
+    const calls = vi.mocked(fs.writeFile).mock.calls;
+    return JSON.parse(calls[calls.length - 1][1] as string) as TrackerData;
+  }
+
+  it("uses the company slug as the id for a first application", async () => {
+    mockTracker([]);
+    const created = await addApplication(newApp());
+    expect(created.id).toBe("acme");
+    expect(lastSaved().applications[0].id).toBe("acme");
+  });
+
+  it("gives a second role at the same company its own id", async () => {
+    mockTracker([makeApp({ role: "Engineer" })]);
+    const created = await addApplication(newApp({ role: "Staff Engineer" }));
+    expect(created.id).toBe("acme-2");
+    expect(created.company).toBe("acme");
+    expect(lastSaved().applications.map((a) => a.id)).toEqual([
+      "acme",
+      "acme-2",
+    ]);
+  });
+
+  it("keeps counting for a reapplication", async () => {
+    mockTracker([makeApp(), makeApp({ id: "acme-2" })]);
+    const created = await addApplication(newApp());
+    expect(created.id).toBe("acme-3");
+  });
+
+  it("accepts a chosen id", async () => {
+    mockTracker([makeApp()]);
+    const created = await addApplication({ ...newApp(), id: "acme-staff" });
+    expect(created.id).toBe("acme-staff");
+  });
+
+  it("refuses a chosen id that is already in use", async () => {
+    mockTracker([makeApp()]);
+    await expect(
+      addApplication({ ...newApp(), id: "acme" })
+    ).rejects.toThrow("Application already exists: acme");
+    expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
+  });
+
+  it("updates and deletes one of two applications at a company", async () => {
+    mockTracker([makeApp(), makeApp({ id: "acme-2" })]);
+    await updateApplicationStatus("acme-2", "interview");
+    expect(lastSaved().applications.map((a) => a.status)).toEqual([
+      "interested",
+      "interview",
+    ]);
+
+    await deleteApplication("acme-2");
+    expect(lastSaved().applications.map((a) => a.id)).toEqual(["acme"]);
+    const rmPath = vi.mocked(fs.rm).mock.calls[0][0] as string;
+    expect(rmPath.endsWith("/data/applications/acme-2")).toBe(true);
+  });
+
+  it("reads a tracker written before ids existed", async () => {
+    const legacy = [newApp(), newApp({ company: "beta" })];
+    vi.mocked(fs.readFile).mockResolvedValue(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      JSON.stringify({ applications: legacy }) as any
+    );
+
+    expect((await getApplications()).map((a) => a.id)).toEqual([
+      "acme",
+      "beta",
+    ]);
+    expect((await getApplication("beta"))?.company).toBe("beta");
+
+    await updateApplicationNotes("beta", "hi");
+    const saved = lastSaved().applications;
+    expect(saved.map((a) => a.id)).toEqual(["acme", "beta"]);
+    expect(Object.keys(saved[0])[0]).toBe("id");
+    expect(saved[0]).toEqual({ id: "acme", ...legacy[0] });
+  });
+
+  it("rejects a tracker with two entries sharing an id", async () => {
+    mockTracker([makeApp(), makeApp()]);
+    await expect(getApplications()).rejects.toThrow(
+      'application 2 has a duplicate id: "acme"'
+    );
   });
 });
 
@@ -275,6 +372,7 @@ describe("reading the tracker", () => {
   it.each([
     ["status", { status: "hired" }],
     ["company", { company: "../.." }],
+    ["id", { id: "../.." }],
     ["dateApplied", { dateApplied: 20260101 }],
     ["notes", { notes: null }],
   ])("names the entry and field for an invalid %s", async (field, bad) => {
@@ -402,7 +500,7 @@ describe("deleteApplication safety", () => {
 
   it.each(unsafe)("rejects the slug %j without touching disk", async (slug) => {
     mockTracker([makeApp({ company: "acme" })]);
-    await expect(deleteApplication(slug)).rejects.toThrow("Invalid company slug");
+    await expect(deleteApplication(slug)).rejects.toThrow("Invalid application id");
     expect(vi.mocked(fs.rm)).not.toHaveBeenCalled();
     expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
   });
@@ -411,7 +509,7 @@ describe("deleteApplication safety", () => {
     mockTracker([makeApp({ company: "acme" })]);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await expect(deleteApplication(["acme"] as any)).rejects.toThrow(
-      "Invalid company slug"
+      "Invalid application id"
     );
     expect(vi.mocked(fs.rm)).not.toHaveBeenCalled();
   });
@@ -490,7 +588,7 @@ describe("saveCompanyDocument", () => {
   it("rejects an unsafe slug without writing", async () => {
     await expect(
       saveCompanyDocument("../templates", "resume", "x")
-    ).rejects.toThrow("Invalid company slug");
+    ).rejects.toThrow("Invalid application id");
     expect(vi.mocked(fs.mkdir)).not.toHaveBeenCalled();
     expect(vi.mocked(fs.writeFile)).not.toHaveBeenCalled();
   });

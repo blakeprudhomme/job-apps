@@ -4,10 +4,10 @@ import { updateNotesAction } from "@/app/actions/tracker";
 import { useState } from "react";
 
 export function NotesEditor({
-  company,
+  id,
   initialNotes,
 }: {
-  company: string;
+  id: string;
   initialNotes: string;
 }) {
   const [notes, setNotes] = useState(initialNotes);
@@ -16,7 +16,7 @@ export function NotesEditor({
 
   async function handleSave() {
     setSaving(true);
-    await updateNotesAction(company, notes);
+    await updateNotesAction(id, notes);
     setSaving(false);
     setDirty(false);
   }

@@ -65,7 +65,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
 2. **Replace templates** — Add your resume and cover letter to `data/templates/`.
 
 3. **Share a job posting** — In your AI coding assistant (Claude Code, Cursor, or similar), paste a job URL or description and say: *"Process this job posting for my application hub: [URL or paste]"*. The AI will:
-   - Create `data/applications/<company-slug>/`
+   - Create `data/applications/<application-id>/`
    - Save the job as `job-posting.md`
    - Tailor your resume and cover letter for the role
    - Add an entry to `data/tracker.json`
@@ -81,7 +81,7 @@ See [docs/workflow.md](docs/workflow.md) for detailed tailoring instructions whe
 1. **Upload your base resume and cover letter** — Replace the templates in `data/templates/` with your own content (Markdown format).
 
 2. **Share a job posting** — Paste a job posting link or description into your AI coding assistant. The AI will:
-   - Create a company folder under `data/applications/`
+   - Create an application folder under `data/applications/`
    - Save the job description
    - Tailor your resume and cover letter for that specific role
    - Add the application to the tracker
@@ -105,8 +105,8 @@ data-example/            # Example data (committed to repo)
 
 data/                    # Your data (gitignored — copy from data-example)
 ├── templates/           # Your base resume and cover letter
-├── applications/        # One folder per company
-│   └── company-name/
+├── applications/        # One folder per application
+│   └── company-name/    # A second role at the same company gets company-name-2
 │       ├── job-posting.md
 │       ├── resume.md
 │       └── cover-letter.md
@@ -114,8 +114,8 @@ data/                    # Your data (gitignored — copy from data-example)
 
 src/app/                 # Next.js pages
 ├── page.tsx                           # Dashboard
-├── applications/[company]/page.tsx    # Company detail
-└── preview/[company]/                 # Print-ready previews
+├── applications/[id]/page.tsx         # Application detail
+└── preview/[id]/                      # Print-ready previews
     ├── resume/page.tsx
     └── cover-letter/page.tsx
 ```
